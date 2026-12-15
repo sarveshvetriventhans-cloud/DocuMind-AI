@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuMind AI — Intelligent Document Question Answering</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Navigation & Document Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Document Workspace Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="documindGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#8B5CF6" />
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="9" fill="url(#documindGrad)" />
+              <path d="M9.5 8.5H17.5L22.5 13.5V23.5C22.5 24.05 22.05 24.5 21.5 24.5H9.5C8.95 24.5 8.5 24.05 8.5 23.5V9.5C8.5 8.95 8.95 8.5 9.5 8.5Z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M17 8.5V14H22.5" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M11.5 17.5H19.5M11.5 20.5H16.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">DocuMind AI</span>
+            <span class="brand-sub">Document Intelligence</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="btn btn-primary btn-full" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <!-- Document Upload Section -->
+      <section class="upload-section" aria-label="Upload PDF Documents">
+        <div class="section-heading">
+          <span>Upload PDFs</span>
+          <span id="upload-limit-label" class="muted-tag">Max 10 MB</span>
+        </div>
+
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop PDF files here or browse">
+          <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden />
+          <div class="drop-zone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="drop-title">Drag &amp; drop PDF files</p>
+          <p class="drop-subtitle">or <span class="browse-link">browse from device</span></p>
+          <button id="browse-btn" class="btn btn-secondary btn-sm" type="button">Browse Files</button>
+        </div>
+
+        <!-- Upload Progress Indicator -->
+        <div id="upload-progress-card" class="upload-progress hidden" aria-live="polite">
+          <div class="progress-row">
+            <span id="upload-status-text" class="progress-label">Uploading PDFs...</span>
+            <span id="upload-percent-text" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="upload-progress-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Session Document List -->
+      <section class="documents-section" aria-label="Uploaded Documents">
+        <div class="section-heading">
+          <div class="heading-with-badge">
+            <span>Documents</span>
+            <span id="doc-count-badge" class="count-badge">0</span>
+          </div>
+          <button id="clear-docs-btn" class="text-btn danger hidden" type="button" title="Remove all uploaded documents">
+            Clear All
+          </button>
+        </div>
+
+        <div id="document-list" class="document-list">
+          <div id="empty-docs-state" class="empty-docs-state">
+            <p>No documents indexed yet.</p>
+            <span>Upload one or more PDFs to start asking grounded questions.</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="sidebar-footer">
+        <button id="summarize-all-btn" class="btn btn-accent-outline btn-full" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h12M4 18h8" stroke-linecap="round" />
+          </svg>
+          <span>Summarize Documents</span>
+        </button>
+        <p class="privacy-note">
+          Session-isolated workspace. Relevant excerpts are sent to Google Gemini API for answering.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="main-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title">DocuMind AI</h1>
+            <p class="topbar-tagline">Understand Your Documents. Ask Anything. Get Answers.</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="api-status-pill" class="status-pill checking" title="Backend & Gemini status">
+            <span class="status-dot"></span>
+            <span id="api-status-text">Checking status...</span>
+          </div>
+          <button id="clear-chat-btn" class="btn btn-ghost btn-sm" type="button" title="Clear conversation history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M8 6V4h8v2m-9 0v14a1 1 0 001 1h8a1 1 0 001-1V6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="hide-sm">Clear Chat</span>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+            <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
+            </svg>
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Scope Banner -->
+      <div id="scope-banner" class="scope-banner hidden">
+        <span id="scope-banner-text">Searching across all uploaded documents</span>
+        <button id="reset-scope-btn" class="text-btn" type="button">Search All</button>
+      </div>
+
+      <!-- Chat Messages / Welcome View -->
+      <section id="chat-scroll-area" class="chat-scroll-area" aria-live="polite">
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-badge">RAG-Powered PDF Intelligence</div>
+          <h2>Ask anything across your PDFs with verifiable page citations</h2>
+          <p class="welcome-lead">
+            Upload research papers, syllabi, financial reports, or technical manuals. DocuMind AI retrieves relevant passages with FAISS and generates grounded answers using Google Gemini.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="feature-icon blue">PDF</div>
+              <h3>Multi-Document Search</h3>
+              <p>Query across multiple PDFs simultaneously and trace every claim to its document and page.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon violet">RAG</div>
+              <h3>Zero-Hallucination Guardrails</h3>
+              <p>Strict context grounding declines unsupported questions instead of fabricating facts.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon teal">SEC</div>
+              <h3>Session-Isolated &amp; Safe</h3>
+              <p>Isolated per-session FAISS indexes, PDF header checks, and prompt-injection defenses.</p>
+            </div>
+          </div>
+
+          <div id="suggestions-container" class="suggestions-panel hidden">
+            <div class="suggestions-header">Suggested Questions From Your Documents</div>
+            <div id="suggestions-list" class="suggestions-list"></div>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages hidden"></div>
+
+        <!-- Typing / Loading Indicator -->
+        <div id="typing-indicator" class="typing-indicator hidden" aria-label="Generating answer">
+          <div class="avatar ai-avatar">AI</div>
+          <div class="typing-bubble">
+            <span></span><span></span><span></span>
+            <span class="typing-label">Retrieving context &amp; generating grounded answer...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inline Suggested Chips Above Composer (when chat started) -->
+      <div id="quick-suggestions-bar" class="quick-suggestions-bar hidden"></div>
+
+      <!-- Question Composer -->
+      <footer class="composer-wrapper">
+        <form id="chat-form" class="composer-form">
+          <div class="composer-box">
+            <textarea
+              id="question-input"
+              rows="1"
+              maxlength="2000"
+              placeholder="Upload a PDF to start asking questions..."
+              aria-label="Ask a question about your uploaded documents"
+            ></textarea>
+            <div class="composer-controls">
+              <span id="char-counter" class="char-counter">0 / 2000</span>
+              <button id="send-btn" class="btn btn-primary send-btn" type="submit" disabled aria-label="Send question">
+                <span>Ask AI</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Source Citation Inspection Modal -->
+  <div id="source-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="source-modal-title">
+    <div class="modal-backdrop" data-close-modal="source-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="source-modal-title">Source Reference</h3>
+          <p id="source-modal-meta" class="modal-subtitle"></p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="source-modal" aria-label="Close source modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="source-excerpt-label">Retrieved Text Excerpt</div>
+        <blockquote id="source-modal-snippet" class="source-excerpt-box"></blockquote>
+      </div>
+    </div>
+  </div>
+
+  <!-- Structured Document Summary Modal -->
+  <div id="summary-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+    <div class="modal-backdrop" data-close-modal="summary-modal"></div>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="summary-modal-title">Document Summary</h3>
+          <p id="summary-modal-meta" class="modal-subtitle"></p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="copy-summary-btn" class="btn btn-secondary btn-sm" type="button">Copy Summary</button>
+          <button class="icon-btn" type="button" data-close-modal="summary-modal" aria-label="Close summary modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="summary-modal-body" class="modal-body markdown-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <script src="/js/upload.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Core Web Framework & Config
+Flask==3.1.3
+python-dotenv==1.2.4
+
+# Google Gemini AI SDK (Official google-genai)
+google-genai==3.9.0
+
+# Document Processing & Chunking
+pypdf==7.4.0
+langchain-core==1.9.5
+langchain-text-splitters==1.2.0
+
+# Vector Store & Numerical Computing
+faiss-cpu==1.16.1
+numpy==2.5.5
+
+# Testing & PDF Test Generation
+pytest==9.2.0
+reportlab==5.1.3
